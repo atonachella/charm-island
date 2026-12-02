@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Hook &amp; Bead Cay</title>
+<style>
+/* VOICE: bright, crafty, a little cool — a beach craft shack for an almost-11-year-old
+   IDEA: your own tiny island where visitors order kandi bracelets and you crochet gifts
+   PICTURE: the 3D island and roofless shack; beads drawn as real round beads
+   COLOUR/TYPE: coral red + sunny yellow on sand and turquoise; rounded system font
+   LAYOUT: world fills screen; shells/stars top-left; kandi/friends/menu top-right; action bar bottom */
+/*@@CSS@@*/
+.card.wide{width:min(96vw,560px)}
+.ocard{background:#fff5e6;border-radius:18px;padding:10px;display:flex;flex-direction:column;gap:6px;align-items:center}
+.ocard .lbl{font-size:15px;font-weight:700;opacity:.7}
+.row{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;align-items:center}
+.bd{width:24px;height:24px;border-radius:50%;flex:none;box-shadow:inset -3px -4px 0 rgba(0,0,0,.18),inset 3px 3px 0 rgba(255,255,255,.45);display:grid;place-items:center;font-size:14px;font-weight:800;color:#2a2433}
+.bd.lt{border-radius:7px;background:#fff;border:2px solid #e9dcc8;box-shadow:none}
+.ocard .bd{width:20px;height:20px;font-size:12px}
+.strand{background:linear-gradient(#fff,#fff) center/100% 3px no-repeat;padding:6px 2px}
+.slot{width:28px;height:28px;border-radius:50%;border:3px dashed #e8d6bd;flex:none}
+.slot.lt{border-radius:8px}
+.slot.next{border-color:var(--a);animation:glow .7s infinite alternate}
+.strand .bd{width:28px;height:28px;font-size:15px;animation:pop2 .2s}
+@keyframes pop2{from{transform:scale(.3)}}
+@keyframes glow{to{transform:scale(1.12)}}
+.pal{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.pal button{height:52px;border-radius:16px;background:#fff1dc;display:grid;place-items:center;box-shadow:0 3px 0 rgba(0,0,0,.1)}
+.pal button .bd{width:32px;height:32px;font-size:18px}
+.pal button:active{transform:translateY(2px)}
+.pal.let{grid-template-columns:repeat(6,1fr)}
+.shake{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.track{position:relative;height:56px;border-radius:999px;background:#fff1dc;overflow:hidden}
+.track i{position:absolute;top:0;bottom:0;background:#bff0c8;border-radius:999px}
+.track b{position:absolute;top:50%;font-size:36px;transform:translate(-50%,-50%);line-height:1}
+.work{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;min-height:60px;align-content:flex-start;background:#fffaf2;border-radius:16px;padding:8px}
+.work u{width:18px;height:12px;border-radius:50%;border:4px solid;display:block}
+.tip{background:#eaf9ff;border-radius:16px;padding:10px 12px;font-size:15px;text-align:left;line-height:1.4}
+.yarns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.yarns button{width:44px;height:44px;border-radius:50%;border:4px solid transparent;box-shadow:0 3px 0 rgba(0,0,0,.12)}
+.yarns button.on{border-color:var(--ink)}
+.kl{display:flex;flex-direction:column;gap:8px}
+.krow{display:flex;align-items:center;gap:8px;background:#fff5e6;border-radius:16px;padding:8px 10px}
+.krow .row{flex:1;justify-content:flex-start;gap:2px}
+.krow .bd{width:16px;height:16px;font-size:10px}
+.krow button{background:#fff;border-radius:999px;padding:8px 14px;font-weight:700;min-height:44px;font-size:15px}
+.krow button.on{background:var(--a);color:#fff}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="loading">Loading…</div>
+
+<div id="title" class="screen">
+  <div class="paws">📿🐚🧶</div>
+  <h1>Hook <span>&amp;</span> Bead Cay</h1>
+  <p>Run a tiny kandi shop on your own sunny island.</p>
+  <button class="big" id="playBtn">Play!</button>
+  <button class="big ghost" id="guBtn1" style="font-size:16px;padding:10px 20px;min-height:44px">For Grown-Ups</button>
+</div>
+
+<div id="creator" class="screen">
+  <div class="top"><span class="pill">Make your look</span><button class="pill" id="spinBtn">Spin</button></div>
+  <div class="panel">
+    <div class="tabs" id="tabs"></div>
+    <div class="sw" id="sw"></div>
+    <div class="crow"><button class="big alt" id="randBtn" style="font-size:18px;padding:12px 20px">Surprise me</button><button class="big" id="doneBtn">Let's go!</button></div>
+  </div>
+</div>
+
+<div id="hud" class="screen">
+  <div class="tl"><div class="count"><em>🐚</em><span id="hearts">0</span></div><div class="count"><em>⭐</em><span id="stars">0</span></div></div>
+  <div class="tr">
+    <button class="icon" id="kandiBtn" aria-label="My kandi">📿</button>
+    <button class="icon" id="petsBtn" aria-label="Friends">🐾<span class="dot" id="petsDot"></span></button>
+    <button class="icon" id="menuBtn" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+  <div id="stick"><b></b></div>
+  <button id="jump">Jump</button>
+  <div id="hint"></div>
+  <div id="act"><div id="actName"></div><div id="actBtns"></div></div>
+  <div id="toast"></div>
+</div>
+
+<div id="menu" class="screen modal">
+  <div class="card">
+    <h2>Paused</h2>
+    <button class="big" id="resumeBtn">Keep playing</button>
+    <button class="big alt" id="lookBtn">Change my look</button>
+    <div class="seg"><button id="sndOn">Sound on</button><button id="sndOff">Sound off</button></div>
+    <button class="big ghost" id="guBtn2" style="font-size:17px">For Grown-Ups</button>
+    <div class="small" id="qInfo"></div>
+  </div>
+</div>
+
+<div id="pets" class="screen modal">
+  <div class="card">
+    <h2>Island Friends</h2>
+    <div class="plist" id="petList"></div>
+    <h2 style="font-size:22px;margin-top:6px">Today</h2>
+    <div class="plist" id="goalList"></div>
+    <button class="big" id="petsClose">Done</button>
+  </div>
+</div>
+
+<div id="kandi" class="screen modal">
+  <div class="card">
+    <h2>📿 My Kandi</h2>
+    <p class="small">Tap Wear to put up to 4 on your wrists.</p>
+    <div class="kl" id="kandiList"></div>
+    <button class="big" id="kandiClose">Done</button>
+  </div>
+</div>
+
+<div id="naming" class="screen modal">
+  <div class="card">
+    <div class="newpet" id="nameEmoji">🐱</div>
+    <h2 id="nameTitle">A new visitor!</h2>
+    <p id="nameSub">What's their name?</p>
+    <input id="nameIn" maxlength="12" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Type a name">
+    <button class="big ghost" id="ideaBtn" style="font-size:18px;padding:10px 20px;min-height:48px">💡 Need ideas?</button>
+    <div id="ideas" class="seg" style="flex-wrap:wrap"></div>
+    <button class="big" id="nameOk">That's the name!</button>
+  </div>
+</div>
+
+<div id="beads" class="screen modal">
+  <div class="card wide">
+    <h2 id="bdTitle">📿 Kandi order</h2>
+    <div class="ocard" id="bdOrder"></div>
+    <div id="bdStrand" class="kl"></div>
+    <div class="pal" id="bdPal"></div>
+    <div class="pal let" id="bdLet"></div>
+    <div class="crow" id="bdFree"><button class="big ghost" id="bdUndo" style="font-size:17px;padding:10px 18px">↩ Undo</button><button class="big ghost" id="bdLetBtn" style="font-size:17px;padding:10px 18px">ABC</button><button class="big" id="bdSave" style="font-size:18px;padding:10px 20px">Save it!</button></div>
+    <button class="big" id="bdTie" style="display:none">🎀 Tie it off!</button>
+    <button class="big ghost" id="bdClose" style="font-size:17px;padding:10px 20px;min-height:44px">Close</button>
+  </div>
+</div>
+
+<div id="crochet" class="screen modal">
+  <div class="card">
+    <h2>🧶 Crochet Corner</h2>
+    <div id="crPick" class="kl">
+      <div class="plist" id="crList"></div>
+      <p style="font-weight:700">Yarn color</p>
+      <div class="yarns" id="crYarns"></div>
+    </div>
+    <div id="crPlay" class="kl" style="display:none">
+      <p id="crName" style="font-weight:700;font-size:20px"></p>
+      <div class="work" id="crWork"></div>
+      <div class="track" id="crTrack"><i id="crZone"></i><b id="crHook">🪝</b></div>
+      <button class="big" id="crStitch">Stitch!</button>
+      <div class="tip" id="crTip"></div>
+    </div>
+    <button class="big ghost" id="crClose" style="font-size:17px;padding:10px 20px;min-height:44px">Close</button>
+  </div>
+</div>
+
+<div id="grown" class="screen modal">
+  <div class="card">
+    <h2>For Grown-Ups</h2>
+    <div class="gu">
+      <p><b>Hook &amp; Bead Cay</b> is a pretend craft-shop game. Island visitors order bead bracelets (kandi), and the player strings them to match the pattern. There is a free design table and a crochet corner where timing taps make little projects that can be given to island friends. Finishing things earns shells, and shells bring new visitors.</p>
+      <h3>Safe by design</h3>
+      <ul>
+        <li>No ads, no chat, no purchases, no accounts, no links.</li>
+        <li>Nothing is sent over the internet. It works offline once open.</li>
+        <li>Progress saves only in this browser, on this tablet.</li>
+        <li>Names typed in the game stay on this tablet.</li>
+      </ul>
+      <h3>Gentle by design</h3>
+      <ul>
+        <li>No timers and no losing. A wrong bead just wiggles and is not added.</li>
+        <li>A missed crochet tap just says "almost" and you try again.</li>
+        <li>Falling in the water pops you back on the beach.</li>
+      </ul>
+      <h3>Real crochet</h3>
+      <p class="small">The crochet tips in the game describe real stitches (chain, single crochet, granny squares, working in rounds) if your kid wants to try it with real yarn.</p>
+      <h3>Start over</h3>
+      <p class="small">This erases friends, shells, kandi and the look on this tablet.</p>
+    </div>
+    <button class="big ghost" id="resetBtn" style="font-size:17px">Erase and start over</button>
+    <button class="big" id="grownClose">Back</button>
+  </div>
+</div>
+
+<script>/*__THREE__*/</script>
+<script>
+{
+'use strict';
+/* ================= SAVE ================= */
+const $=id=>document.getElementById(id);
+let state='title',modalReturn='play';
+const KEY='cay-v1';
+const store={get(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}},set(d){try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}},clear(){try{localStorage.removeItem(KEY)}catch(e){}}};
+const save=Object.assign({look:null,hearts:0,stars:{},starDay:'',friends:[],nextId:1,goals:null,quality:null,sound:true,last:Date.now(),kandi:[],made:[],orders:0,crochets:0,jellyT:0},store.get());
+let saveT=0;const persist=()=>{save.last=Date.now();store.set(save)};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+
+/* ================= THEME ================= */
+const T={skyTop:'#ff9a8b',skyBot:'#fff1d0',ground:'#ffe7a3',ground2:'#f2c873',water:'#45cfd6',plat:['#ff6b6b','#ffd23f','#fff4dc'],leaf:['#3fbf7f','#58d68d','#2fa86a'],trunk:'#b7814f',star:'#fff36b',fog:'#ffe4cf'};
+
+/* ================= LOOK OPTIONS ================= */
+const OPT={
+  skin:['#ffe3d3','#f9d2b6','#eebd94','#d9a072','#b97a4f','#8d5a3b','#6a4029'],
+  hairStyle:['Bob','Long','Twin tails','Pony','Space buns','Short','Braids'],
+  hairColor:['#2b1d1a','#5a3825','#9a6a3c','#e8c37a','#f08aa8','#9b7bf2','#4fc3d9','#ff5a4e','#f4f0ff','#2a2433'],
+  eyes:['#4a2f86','#3b6fd8','#2fa86a','#8a5a2b','#d6127e','#222'],
+  top:['#ff4f5e','#ffd23f','#ffffff','#2a2433','#9b5cf2','#2ec4c4','#ff9ec7','#4cd964'],
+  bottom:['#2a2433','#c43a30','#f2b620','#ffffff','#7a4fd0','#1f9e9e','#e86aa0','#3d7bff'],
+  shoes:['#ffffff','#2a2433','#ff4f5e','#ffd23f','#9b5cf2','#2ec4c4'],
+  extra:['None','Cat ears','Bow','Star clip','Headphones','Flower']
+};
+const TABS=[['skin','Skin'],['hairStyle','Hair'],['hairColor','Hair color'],['eyes','Eyes'],['top','Top'],['bottom','Bottom'],['shoes','Shoes'],['extra','Extras']];
+const defLook=()=>({skin:1,hairStyle:4,hairColor:4,eyes:1,top:1,bottom:1,shoes:0,extra:2});
+let look=save.look||defLook();
+
+/* ================= VISITORS ================= */
+const ROSTER=[
+ {id:'calico',  label:'Calico cat', type:'cat',    need:0, c:'#fff4e6',c2:'#ffffff',spots:'#f29b38',ear:'#3a3038',size:.55,em:'🐱'},
+ {id:'flamingo',label:'Flamingo',   type:'bigbird',need:6, c:'#ff8fb1',c2:'#ffc2d4',beak:'#3a3038',size:.85,em:'🦩'},
+ {id:'turtle',  label:'Sea turtle', type:'turtle', need:15,c:'#5fbf7f',c2:'#c9e7a0',shell:'#9a7444',size:.8,em:'🐢'},
+ {id:'blackcat',label:'Black cat',  type:'cat',    need:25,c:'#2f2938',c2:'#4a4258',size:.56,em:'🐈‍⬛'},
+ {id:'crab',    label:'Hermit crab',type:'crab',   need:38,c:'#ff5a4e',c2:'#ffd23f',shell:'#f7c6e0',size:.75,em:'🦀'},
+ {id:'parrot',  label:'Parrot',     type:'bird',   need:52,c:'#ff3b3b',c2:'#ffd23f',wing:'#3d7bff',beak:'#3a3340',size:.62,em:'🦜'},
+ {id:'fluff',   label:'Fluffy cat', type:'cat',    need:70,c:'#ffffff',c2:'#fff4fa',ear:'#ffd6e6',size:.64,em:'😺'},
+ {id:'siamese', label:'Siamese cat',type:'cat',    need:90,c:'#f4e6cf',c2:'#fff8ec',ear:'#5a4033',size:.56,em:'🐈'}
+];
+const RBY=Object.fromEntries(ROSTER.map(r=>[r.id,r]));
+const isBird=d=>d.type==='bird'||d.type==='bigbird';
+
+/*@@RENDERER@@*/
+/*@@SHARED GEOMETRY@@*/
+/*@@AVATAR@@*/
+/*@@PET MODELS@@*/
+function makeTurtle(d){
+  const g=new THREE.Group(),P={legs:[]};const body=new THREE.Group();g.add(body);P.body=body;const sk=toon(d.c);
+  body.add(ball(toon(d.shell),.55,.32,.65,0,.42,0));
+  for(let i=0;i<5;i++){const a=i/5*6.28;body.add(ball(toon(d.c2),.14,.06,.14,Math.cos(a)*.3,.66,Math.sin(a)*.34))}
+  body.add(ball(toon(d.c2),.18,.07,.18,0,.73,0));body.add(ball(sk,.5,.1,.6,0,.2,0));
+  for(const[x,z]of[[-.42,.35],[.42,.35],[-.42,-.35],[.42,-.35]]){const l=new THREE.Group();l.position.set(x,.2,z);l.add(ball(sk,.2,.07,.13,x>0?.08:-.08,-.04,0));body.add(l);P.legs.push(l)}
+  const head=new THREE.Group();head.position.set(0,.42,.74);body.add(head);P.head=head;head.add(ball(sk,.25,.22,.27,0,0,0));petFace(head,.75,.34,.08,.18);
+  return {g,P}}
+function makeCrab(d){
+  const g=new THREE.Group(),P={legs:[]};const body=new THREE.Group();g.add(body);P.body=body;const m=toon(d.c);
+  body.add(ball(m,.42,.22,.32,0,.4,.05));
+  body.add(ball(toon(d.shell),.4,.4,.4,0,.82,-.22));body.add(ball(toon('#ffffff'),.2,.2,.2,0,1.05,-.32));body.add(ball(toon(d.shell),.1,.1,.1,0,1.2,-.38));
+  const head=new THREE.Group();head.position.set(0,.55,.25);body.add(head);P.head=head;
+  for(const s of[-1,1]){head.add(prim(G.cyl,m,.03,.28,.03,.12*s,.12,0));head.add(ball(flat('#ffffff'),.08,.08,.08,.12*s,.28,.02));head.add(ball(flat('#1d1430'),.045,.05,.03,.12*s,.28,.08));
+    const cl=new THREE.Group();cl.position.set(.42*s,.42,.32);cl.add(ball(m,.16,.12,.14,0,0,0));cl.add(ball(m,.08,.05,.1,.06*s,.08,.1));body.add(cl);
+    for(let i=0;i<3;i++){const l=new THREE.Group();l.position.set(.32*s,.35,.12-i*.16);const lm=prim(G.cyl,m,.03,.32,.03,.12*s,-.12,0);lm.rotation.z=.9*s;l.add(lm);body.add(l);if(i<2)P.legs.push(l)}}
+  return {g,P}}
+function makeVisModel(d){if(d.type==='turtle'||d.type==='crab'){const r=d.type==='turtle'?makeTurtle(d):makeCrab(d);r.g.scale.setScalar(d.size);r.g.traverse(o=>{if(o.isMesh)o.castShadow=true});return r}return makePetModel(d)}
+/*@@LABEL SPRITES@@*/
+
+/*@@WORLD_HELPERS@@*/
+const STAR_SPOTS=[[0,.9,15],[-6,.9,-11],[20,.9,7],[-21,.9,1],[-17,3.0,12],[33.5,1.2,-8],[13,.9,-14],[-12,.9,-15]];
+function addStars(){
+  stars.forEach(s=>world.remove(s));stars.length=0;
+  if(save.starDay!==today()){save.starDay=today();save.stars={};persist()}
+  STAR_SPOTS.forEach((p,i)=>{const id='s'+i;if(save.stars[id])return;const m=mesh(STAR_G,toon(T.star),p[0],p[1],p[2]);m.userData.id=id;world.add(m);stars.push(m)})}
+const SHACK={x0:-8,x1:8,z0:-8,z1:2};
+const KIOSK=new THREE.Vector3(4,0,6.2),CUST_SPOT=new THREE.Vector3(4,0,7.6),BEAD_SPOT=new THREE.Vector3(-5,0,-4.3),CRO_SPOT=new THREE.Vector3(4.6,0,-4.2),DOCK_END=new THREE.Vector3(32.5,0,-8);
+const jellies=[];let arrow;
+function addPalm(x,z,s=1,lean=.25){const t=new THREE.Group();t.position.set(x,0,z);t.rotation.y=Math.random()*6.28;
+  for(let i=0;i<6;i++){const seg=prim(G.cyl,toon(i%2?T.trunk:'#c9955f'),.2*s-.015*i,.55*s,.2*s-.015*i,lean*i*i*.06*s,.27*s+i*.5*s,0);t.add(seg)}
+  const top=new THREE.Vector3(lean*25*.06*s,3.1*s,0);
+  for(let i=0;i<7;i++){const a=i/7*6.28;const lf=prim(G.cone4,toon(T.leaf[i%3]),.35*s,1.9*s,.08*s,top.x+Math.cos(a)*.8*s,top.y-.15*s,Math.sin(a)*.8*s);lf.rotation.set(Math.sin(a)*1.25,0,-Math.cos(a)*1.25);t.add(lf)}
+  for(let i=0;i<3;i++)t.add(ball(toon('#8a5a2b'),.16*s,.16*s,.16*s,top.x+Math.cos(i*2)*.2*s,top.y-.3*s,Math.sin(i*2)*.2*s));
+  colliders.push({min:new THREE.Vector3(x-.3*s,0,z-.3*s),max:new THREE.Vector3(x+.3*s,2.5*s,z+.3*s)});world.add(t)}
+function makeJelly(col){const g=new THREE.Group();const m=new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.72});
+  const dome=new THREE.Mesh(new THREE.SphereGeometry(.5,16,10,0,Math.PI*2,0,Math.PI*.55),m);g.add(dome);
+  g.add(ball(new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.5}),.22,.12,.22,0,.12,0));
+  const tent=[];for(let i=0;i<5;i++){const a=i/5*6.28;const tm=prim(G.caps,m,.04,.35,.04,Math.cos(a)*.25,-.35,Math.sin(a)*.25);g.add(tm);tent.push(tm)}
+  for(const s of[-1,1])g.add(ball(flat('#3a2440'),.05,.06,.03,.14*s,.22,.43));
+  g.userData={tent,m};return g}
+function buildWorld(){
+  world.clear();colliders.length=0;walls.length=0;stars.length=0;clouds=[];jellies.length=0;
+  scene.background=skyTexture();scene.fog=new THREE.Fog(T.fog,45,130);
+  water=mesh(new THREE.CircleGeometry(160,40),toon(T.water),0,-.6,0,false);water.rotation.x=-Math.PI/2;world.add(water);
+  world.add(mesh(new THREE.CylinderGeometry(ISLAND_R+3,ISLAND_R+4,.2,48),toon('#8fe6e6'),0,-.55,0,false));
+  world.add(mesh(new THREE.CylinderGeometry(ISLAND_R+.4,ISLAND_R+2,1.5,48),toon(T.ground2),0,-.9,0,false));
+  world.add(mesh(new THREE.CylinderGeometry(ISLAND_R-.2,ISLAND_R,.2,48),toon(T.ground),0,-.1,0,false));
+  world.add(mesh(new THREE.CylinderGeometry(14,14,.06,40),toon('#bfeaa0'),-2,.02,-3,false));
+  for(let i=0;i<46;i++){const a=Math.random()*6.28,r=15+Math.random()*(ISLAND_R-17);world.add(ball(flat(['#ffc6d9','#ffffff','#ffd6a0'][i%3]),.13,.07,.11,Math.cos(a)*r,.04,Math.sin(a)*r))}
+  [[-15,-11,1.2],[-19,4,1],[14,13,1.1],[19,-1,1],[-9,17,1.1],[6,-15,1],[-20,-9,.9],[16,-11,1.1],[21,9,.9],[-2,20,1]].forEach(t=>addPalm(t[0],t[1],t[2]));
+  // shack floor + walls
+  world.add(mesh(new THREE.BoxGeometry(16,.06,10),toon('#fff7e6'),0,.05,-3,false));
+  const WC='#ffe3b3',WC2='#ffc9c2';
+  wallLine('x',2,-8,8,[-3],WC);wallLine('x',-8,-8,8,[],WC2);wallLine('z',-8,-8,2,[],WC);wallLine('z',8,-8,2,[],WC2);
+  const sg=sprite(labelTex('🐚 Bead Shack'),.42,true);sg.position.set(-3,3.2,2.3);world.add(sg);
+  // bead table
+  addBox(-5,0,-5.6,2.6,.85,1.2,'#ff6b6b','#fff4dc');
+  for(let i=0;i<6;i++)deco(prim(G.cyl,new THREE.MeshToonMaterial({color:['#ff3b3b','#ffd23f','#9b5cf2','#2ec4c4','#ff7ab8','#4cd964'][i],gradientMap:gtex}),.13,.22,.13,-6+i*.4,1,-5.8));
+  const bs=sprite(labelTex('🎨 Design kandi'),.32,true);bs.position.set(-5,1.9,-5.9);world.add(bs);
+  // crochet corner
+  addBox(4.8,0,-6.6,1.6,.55,1.3,'#9b5cf2','#c9a8ff');addBox(4.8,0,-7.35,1.6,1.4,.35,'#8a4fe0','#c9a8ff');
+  for(let i=0;i<4;i++)deco(ball(toon(['#ff4f5e','#ffd23f','#2ec4c4','#ff9ec7'][i]),.22,.22,.22,6.6+(i%2)*.3,.25+(i>1?.3:0),-5.2+(i%2)*.3));
+  deco(prim(G.cyl,toon('#e0a970'),.5,.3,.5,6.8,.15,-5.1));
+  const cs=sprite(labelTex('🧶 Crochet Corner'),.32,true);cs.position.set(4.8,2.2,-7.3);world.add(cs);
+  // kandi wall + rug + beanbag
+  for(let i=0;i<7;i++){const r=new THREE.Mesh(new THREE.TorusGeometry(.22,.06,6,14),toon(['#ff3b3b','#ffd23f','#9b5cf2','#2ec4c4','#ff7ab8','#4cd964','#ff8a2b'][i]));r.position.set(-1.8+i*.6,1.6+(i%2)*.3,-7.8);deco(r)}
+  deco(mesh(new THREE.CylinderGeometry(1.6,1.6,.03,28),toon('#ffd23f'),0,.08,-2,false));
+  addBox(-6.6,0,.4,1.4,.6,1.3,'#2ec4c4','#7fe0e0');
+  // kandi stand (kiosk)
+  addBox(KIOSK.x,0,KIOSK.z,3.2,1.1,1,'#ff4f5e','#ffd23f');
+  for(const s of[-1,1])deco(prim(G.cyl,toon('#ffffff'),.07,2.5,.07,KIOSK.x+1.5*s,1.25,KIOSK.z-.4));
+  for(let i=0;i<6;i++)deco(prim(G.box,toon(i%2?'#ffd23f':'#ff4f5e'),.56,.08,1.5,KIOSK.x-1.4+i*.56,2.55,KIOSK.z+.1));
+  const ks=sprite(labelTex('📿 Kandi Stand'),.4,true);ks.position.set(KIOSK.x,3.05,KIOSK.z+.3);world.add(ks);
+  // beach umbrella + towels
+  deco(prim(G.cyl,toon('#ffffff'),.05,2.4,.05,-12,1.2,4));const um=prim(G.cone,toon('#ffd23f'),1.6,.7,1.6,-12,2.5,4);deco(um);deco(prim(G.cone,toon('#ff4f5e'),.9,.42,.9,-12,2.68,4));
+  deco(prim(G.box,toon('#ff7ab8'),1,.03,2,-11,.06,5.6));deco(prim(G.box,toon('#2ec4c4'),1,.03,2,-13.2,.06,5.8));
+  // rock steps to a lookout (star on top)
+  addBox(-12,0,12,1.8,.7,1.8,'#e8d9c4','#fff4dc');addBox(-14.5,0,13.2,1.6,1.4,1.6,'#dccbb4','#fff4dc');addBox(-17,0,12,1.6,2.1,1.6,'#e8d9c4','#fff4dc');
+  // dock + jellies
+  for(let i=0;i<9;i++)addBox(24.6+i*1.05,-1,-8,1,1.3,2.2,i%2?'#d9a26a':'#c98f5a',i%2?'#e9b98a':'#dda877');
+  for(const s of[-1,1])for(let i=0;i<3;i++)deco(prim(G.cyl,toon('#b07a4a'),.1,1.6,.1,26+i*3.3,-.1,-8+1.15*s));
+  ['#ff9ec7','#c9a8ff','#ffe066','#7fe0e0','#ff9ec7','#c9a8ff'].forEach((c,i)=>{const j=makeJelly(c);const a=i/6*6.28;j.position.set(DOCK_END.x+2+Math.cos(a)*3.2,0,DOCK_END.z+Math.sin(a)*3.2);j.userData.ph=i;world.add(j);jellies.push(j)});
+  addStars();
+  for(let i=0;i<6;i++)clouds.push(addCloud(-40+i*16,14+i%3*3,-30+(i%2)*55));
+  arrow=new THREE.Group();arrow.add(prim(G.cone,toon('#ff4f5e'),.32,.6,.32,0,0,0));arrow.children[0].rotation.x=Math.PI;world.add(arrow);
+}
+
+/* ================= PLAYER ================= */
+const START=new THREE.Vector3(0,.1,11);
+const player={pos:START.clone(),vel:new THREE.Vector3(),yaw:Math.PI,grounded:false,coyote:0,buffer:0,walk:0,cp:START.clone()};
+let avatar=null;
+function spawnAvatar(){if(avatar)scene.remove(avatar);avatar=makeAvatar(look);dressWrists();scene.add(avatar)}
+function dressWrists(){if(!avatar)return;const P=avatar.userData.P;const worn=save.kandi.filter(k=>k.w).slice(0,4);
+  worn.forEach((k,i)=>{const arm=i%2?P.armR:P.armL;const y=-.3+((i/2)|0)*.07;const n=Math.min(12,k.b.length);
+    for(let j=0;j<12;j++){const b=k.b[j%n];const a=j/12*6.28;arm.add(ball(toon(b.l?'#ffffff':b.c),.032,.032,.032,Math.cos(a)*.09,y,Math.sin(a)*.09))}})}
+const RAD=.32,HEIGHT=1.9,SPEED=5,GRAV=22,JUMP=8.2;
+
+/*@@INPUT@@*/
+/*@@AUDIO@@*/
+/*@@PHYSICS@@*/
+/*@@FX@@*/
+
+/* ================= SHELLS / PROGRESSION ================= */
+function addHearts(n,pos){if(n<=0)return;const before=save.hearts;save.hearts+=n;if(pos)floatSprite(labelTex('+'+n+' 🐚',{bg:null,fg:'#e0455a',size:52}),pos.clone().add(new THREE.Vector3(0,.6,0)),.55);sfx.heart();checkUnlocks(before);updateHud();persist()}
+function checkUnlocks(before){const h=save.hearts;for(const r of ROSTER)if(r.need>before&&r.need<=h){setTimeout(()=>{toast(`A new visitor is on the way! ${r.em}`);sfx.yay()},900)}}
+function unlockedKinds(){return ROSTER.filter(r=>r.need<=save.hearts)}
+function nextUnlock(){return ROSTER.find(r=>r.need>save.hearts)}
+
+/* ================= DAILY GOALS ================= */
+const GOAL_POOL=[{k:'order',n:2,t:'Finish 2 kandi orders',em:'📿'},{k:'design',n:1,t:'Design your own kandi',em:'🎨'},{k:'crochet',n:1,t:'Crochet something',em:'🧶'},{k:'star',n:3,t:'Find 3 stars',em:'⭐'},{k:'hi',n:3,t:'Say hi to 3 friends',em:'👋'},{k:'jelly',n:2,t:'Visit the jellies 2 times',em:'🌊'},{k:'gift',n:1,t:'Give a gift',em:'🎁'}];
+function ensureGoals(){if(save.goals&&save.goals.day===today())return;let seed=[...today()].reduce((a,c)=>a*31+c.charCodeAt(0)|0,11);const pool=GOAL_POOL.slice();const list=[];
+  while(list.length<3){seed=(seed*1103515245+12345)&0x7fffffff;const g=pool.splice(seed%pool.length,1)[0];list.push({k:g.k,n:g.n,c:0,done:false})}save.goals={day:today(),list,bonus:false};persist()}
+function goalTick(k){ensureGoals();for(const g of save.goals.list){if(g.k===k&&!g.done){g.c++;if(g.c>=g.n){g.done=true;setTimeout(()=>{toast('Goal done! +5 🐚');addHearts(5,player.pos.clone().add(new THREE.Vector3(0,1.4,0)))},500)}}}
+  if(!save.goals.bonus&&save.goals.list.every(g=>g.done)){save.goals.bonus=true;setTimeout(()=>{toast('All goals done! +5 🐚');sfx.yay();addHearts(5,player.pos.clone().add(new THREE.Vector3(0,1.6,0)))},2200)}
+  persist();updateHud()}
+
+/* ================= VISITORS / FRIENDS ================= */
+const vis=[];let cust=null,custClock=0;
+function lerpAngle(a,b,k){let d=b-a;d=Math.atan2(Math.sin(d),Math.cos(d));return a+d*Math.min(1,k)}
+function spawnVis(data,at){const d=RBY[data.kind];const {g,P}=makeVisModel(d);scene.add(g);
+  const tag=sprite(labelTex(data.name||'???'),.3);scene.add(tag);const bub=sprite(bubbleTex('📿'),.55);bub.visible=false;scene.add(bub);
+  const v={data,d,g,P,tag,bub,mode:'wander',t:1+Math.random()*3,target:new THREE.Vector3(),last:new THREE.Vector3(),stuck:0,walk:Math.random()*6,yaw:Math.random()*6,anim:null,animT:0,animDur:0,scarf:null};
+  const p=at?at.clone():data.pos?new THREE.Vector3(data.pos[0],0,data.pos[1]):randomSpot();p.y=0;pushOut(p,.35);g.position.copy(p);v.last.copy(p);
+  if(data.wear)addScarf(v);vis.push(v);return v}
+function addScarf(v){if(v.scarf)v.scarf.parent.remove(v.scarf);const s=new THREE.Mesh(new THREE.TorusGeometry(.3,.09,6,14),toon(v.data.wear));s.rotation.x=Math.PI/2;
+  if(v.P.head){s.position.set(0,-.25,0);v.P.head.add(s)}else{s.position.set(0,.8,0);v.P.body.add(s)}v.scarf=s}
+function setTag(v){scene.remove(v.tag);v.tag=sprite(labelTex(v.data.name||'???'),.3);scene.add(v.tag)}
+function randomSpot(){for(let k=0;k<20;k++){const a=Math.random()*6.28,r=5+Math.random()*15;const v=new THREE.Vector3(Math.cos(a)*r,0,Math.sin(a)*r);if(v.x>SHACK.x0-1&&v.x<SHACK.x1+1&&v.z>SHACK.z0-1&&v.z<SHACK.z1+1)continue;if(v.distanceTo(KIOSK)<3)continue;return v}return new THREE.Vector3(-10,0,8)}
+function visSpeed(v){return v.d.type==='turtle'?1.1:v.d.type==='crab'?1.4:isBird(v.d)?1.3:1.6}
+function startAnim(v,kind,dur){v.anim=kind;v.animT=dur;v.animDur=dur}
+function custTick(dt){if(cust||state!=='play')return;custClock+=dt;if(custClock<(save.orders?9:3))return;custClock=0;
+  const kinds=unlockedKinds();const fresh=kinds.filter(r=>!save.friends.some(f=>f.kind===r.id));
+  let v;if(fresh.length&&(Math.random()<.6||!save.friends.length)){const r=fresh[0];v=spawnVis({id:0,kind:r.id,name:null,wear:null},new THREE.Vector3(22,0,-6));puff(v.g.position,'#ffffff',10,2.5)}
+  else{const idle=vis.filter(x=>x.mode==='wander');if(!idle.length)return;v=idle[(Math.random()*idle.length)|0]}
+  v.mode='toCounter';v.target.copy(CUST_SPOT);v.anim=null;cust=v;v.order=makeOrder()}
+function updateVis(v,dt,t){const d=v.d,g=v.g,P=v.P;
+  const toP=new THREE.Vector3().subVectors(player.pos,g.position);toP.y=0;const pd=toP.length();let moving=false;
+  if(v.anim){v.animT-=dt;v.yaw=lerpAngle(v.yaw,Math.atan2(toP.x,toP.z),dt*6);if(v.animT<=0)v.anim=null}
+  else if(v.mode==='wait'){v.yaw=lerpAngle(v.yaw,Math.atan2(KIOSK.x-g.position.x,KIOSK.z-g.position.z)+(pd<3?Math.atan2(toP.x,toP.z)-Math.atan2(KIOSK.x-g.position.x,KIOSK.z-g.position.z):0),dt*4)}
+  else if(v.mode==='wander'&&pd<2.6&&state==='play'){v.yaw=lerpAngle(v.yaw,Math.atan2(toP.x,toP.z),dt*5);v.t=Math.max(v.t,1)}
+  else if(v.mode==='wander'&&v.idle!==false){v.t-=dt;if(v.t<=0){v.target.copy(randomSpot());v.idle=false;v.stuck=0}}
+  if(!v.anim&&(v.mode==='toCounter'||(v.mode==='wander'&&v.idle===false))){
+    const vv=new THREE.Vector3().subVectors(v.target,g.position);vv.y=0;const dist=vv.length();
+    if(dist<.45){if(v.mode==='toCounter'){v.mode='wait';sfx.tap()}else{v.idle=true;v.t=2+Math.random()*6}}
+    else{vv.multiplyScalar(1/dist);const sp=visSpeed(v);const np=g.position.clone().addScaledVector(vv,sp*dt);pushOut(np,.28*d.size+.08);g.position.copy(np);v.yaw=lerpAngle(v.yaw,Math.atan2(vv.x,vv.z),dt*7);moving=true;
+      if(g.position.distanceTo(v.last)<sp*dt*.3){v.stuck+=dt;if(v.stuck>1.2){if(v.mode==='toCounter'){g.position.copy(CUST_SPOT);v.mode='wait'}else{v.idle=true;v.t=.5}}}else v.stuck=0;v.last.copy(g.position)}}
+  v.walk+=dt*(moving?9:0);const sw=moving?Math.sin(v.walk):0;g.rotation.y=v.yaw;let by=0,headRx=0;
+  if(isBird(d)){by=moving?Math.abs(Math.sin(v.walk*.8))*.18:0;P.legs.forEach((l,i)=>l.rotation.x=moving?(i?sw:-sw)*.5:0);if(P.wings)P.wings.forEach((w,i)=>w.rotation.z=(i?-1:1)*(.05+(moving?Math.abs(sw)*.2:0)))}
+  else{P.legs.forEach((l,i)=>l.rotation.x=((i===0||i===3)?sw:-sw)*.6);by=moving?Math.abs(sw)*.04:0;if(P.tail)P.tail.rotation.z=Math.sin(t*3)*.35}
+  const k=v.animDur?1-v.animT/v.animDur:0;
+  if(v.anim==='hop'){by=Math.abs(Math.sin(k*Math.PI*3))*.5}
+  if(v.anim==='spin'){g.rotation.y=v.yaw+k*Math.PI*2;by=Math.sin(k*Math.PI)*.4}
+  P.body.position.y=by;if(P.head)P.head.rotation.x=headRx;
+  const top=(isBird(d)?(d.type==='bigbird'?2:1.4):d.type==='crab'?1.5:d.type==='turtle'?1.1:1.55)*d.size;
+  v.tag.position.set(g.position.x,g.position.y+top+.25,g.position.z);v.tag.visible=pd<7||v.mode==='wait';
+  v.bub.visible=v.mode==='wait';if(v.bub.visible)v.bub.position.set(g.position.x+.35,g.position.y+top+.75+Math.sin(t*3)*.06,g.position.z);
+  if(v.data.id&&v.mode==='wander')v.data.pos=[+g.position.x.toFixed(2),+g.position.z.toFixed(2)]}
+
+/* ================= KANDI ================= */
+const BEADS=[['#ff3b3b','red'],['#ffd23f','yellow'],['#ff8a2b','orange'],['#ff7ab8','pink'],['#9b5cf2','purple'],['#2ec4c4','teal'],['#3d7bff','blue'],['#4cd964','green'],['#2a2433','black'],['#ffffff','white']];
+const WORDS=['CAT','SUN','SEA','YAY','WAVE','STAR','BFF','KIND','MEOW','JELLY','SMILE','SHELL','HAPPY','CHILL'];
+const pick=a=>a[(Math.random()*a.length)|0];
+function shuffled(a){return a.slice().sort(()=>Math.random()-.5)}
+function patRow(n,colors){const out=[];for(let i=0;i<n;i++)out.push({c:colors[i%colors.length]});return out}
+function makeOrder(){const o=save.orders,sh=save.hearts;const cols=shuffled(BEADS.map(b=>b[0]));
+  let tier=o<2?0:sh<20?pick([0,1]):sh<45?pick([1,1,2]):pick([1,2,2,3]);
+  if(tier===0)return {tier,name:'Single',rows:[patRow(8,cols.slice(0,2))],pay:3};
+  if(tier===1){const r=patRow(9,cols.slice(0,3));return {tier,name:'Pattern',rows:[r],pay:5}}
+  if(tier===2){const w=pick(WORDS.filter(x=>x.length<=5));const c=cols.slice(0,2);const side=patRow(3,c);return {tier,name:'Word',rows:[[...side,...[...w].map(l=>({l})),...patRow(3,[c[1],c[0]])]],pay:7}}
+  const c=cols.slice(0,4);return {tier,name:'Kandi Cuff',rows:[patRow(8,[c[0],c[1]]),patRow(8,[c[2],c[3],c[2]]),patRow(8,[c[1],c[0]])],pay:10}}
+const beadHTML=b=>b.l?`<span class="bd lt">${b.l}</span>`:`<span class="bd" style="background:${b.c}"></span>`;
+let bd=null;
+function openBeads(mode){sfx.tap();modalReturn='play';state='modal';show('beads');
+  bd={mode,rows:mode==='order'?cust.order.rows:null,got:mode==='order'?cust.order.rows.map(()=>[]):[[]],ri:0,letters:false};
+  $('bdTitle').textContent=mode==='order'?`📿 ${cust.data.name}'s order`:'🎨 Design your own';
+  $('bdFree').style.display=mode==='order'?'none':'';$('bdTie').style.display='none';
+  if(mode==='order'){const o=cust.order;$('bdOrder').style.display='';$('bdOrder').innerHTML=`<div class="lbl">${o.name} · ${o.pay} 🐚</div>`+o.rows.map(r=>`<div class="row">${r.map(beadHTML).join('')}</div>`).join('')}
+  else $('bdOrder').style.display='none';
+  $('bdPal').innerHTML=BEADS.map(([c,n])=>`<button data-c="${c}" aria-label="${n} bead"><span class="bd" style="background:${c}"></span></button>`).join('');
+  $('bdPal').querySelectorAll('button').forEach(b=>b.onclick=()=>addBead({c:b.dataset.c},b));
+  renderLetters();renderStrand()}
+function renderLetters(){let L=[];if(bd.mode==='order'){const need=bd.rows.flat().filter(b=>b.l).map(b=>b.l);if(need.length){L=[...new Set(need)];const extra=shuffled('ABCDEFGHIJKLMNOPRSTUWY'.split('').filter(x=>!L.includes(x))).slice(0,Math.max(0,6-L.length));L=shuffled([...L,...extra])}}
+  else if(bd.letters)L='ABCDEFGHIJKLMNOPQRSTUVWXYZ♥★'.split('');
+  $('bdLet').style.display=L.length?'':'none';$('bdLet').innerHTML=L.map(l=>`<button data-l="${l}"><span class="bd lt">${l}</span></button>`).join('');
+  $('bdLet').querySelectorAll('button').forEach(b=>b.onclick=()=>addBead({l:b.dataset.l},b))}
+function renderStrand(){let h='';
+  if(bd.mode==='order')bd.rows.forEach((r,ri)=>{h+='<div class="row strand">'+r.map((b,i)=>{const g=bd.got[ri][i];return g?beadHTML(g):`<span class="slot${b.l?' lt':''}${ri===bd.ri&&i===bd.got[ri].length?' next':''}"></span>`}).join('')+'</div>'});
+  else{const g=bd.got[0];h='<div class="row strand">'+g.map(beadHTML).join('')+(g.length<24?'<span class="slot next"></span>':'')+'</div><div class="small">'+g.length+' / 24 beads</div>'}
+  $('bdStrand').innerHTML=h}
+function wiggle(el){el.classList.add('shake');setTimeout(()=>el.classList.remove('shake'),300)}
+function addBead(b,btn){if(!bd)return;
+  if(bd.mode==='free'){if(bd.got[0].length>=24){toast('That one is full!');return}bd.got[0].push(b);blip(900+Math.random()*300,.07,'sine',.1);renderStrand();return}
+  if(bd.ri>=bd.rows.length)return;const want=bd.rows[bd.ri][bd.got[bd.ri].length];
+  const ok=b.l?want.l===b.l:want.c===b.c;
+  if(!ok){wiggle(btn);sfx.oops();return}
+  bd.got[bd.ri].push(b);blip(900+bd.got[bd.ri].length*40,.07,'sine',.1);
+  if(bd.got[bd.ri].length>=bd.rows[bd.ri].length){bd.ri++;if(bd.ri<bd.rows.length){toast('Next row!');sfx.star()}else{$('bdTie').style.display='';sfx.yay()}}
+  renderStrand()}
+$('bdUndo').onclick=()=>{if(bd&&bd.mode==='free'){bd.got[0].pop();sfx.tap();renderStrand()}};
+$('bdLetBtn').onclick=()=>{if(!bd)return;bd.letters=!bd.letters;sfx.tap();renderLetters()};
+$('bdSave').onclick=()=>{if(!bd)return;const g=bd.got[0];if(g.length<5){toast('Add at least 5 beads!');sfx.oops();return}
+  save.kandi.forEach(k=>{});save.kandi.unshift({b:g,w:true});let worn=0;save.kandi.forEach(k=>{if(k.w){worn++;if(worn>4)k.w=false}});if(save.kandi.length>30)save.kandi.length=30;
+  persist();bd=null;closeModal();spawnAvatar();sparkle(player.pos.clone().add(new THREE.Vector3(0,1.2,0)),'#ffd23f');sfx.yay();toast('Saved! You are wearing it 📿');addHearts(2,player.pos.clone().add(new THREE.Vector3(0,1.4,0)));goalTick('design')};
+$('bdTie').onclick=()=>{if(!bd||!cust)return;const v=cust,o=v.order;bd=null;closeModal();cust=null;v.mode='wander';v.idle=true;v.t=3;v.bub.visible=false;
+  save.orders++;startAnim(v,'hop',1.2);const pos=v.g.position.clone().add(new THREE.Vector3(0,1.4,0));sparkle(pos,'#ffd23f');sfx.yay();
+  floatSprite(labelTex('📿💖',{bg:null,size:64}),pos,.6,1.4);toast(`${v.data.name} loves it!`);addHearts(o.pay,pos);goalTick('order');persist()};
+$('bdClose').onclick=()=>{sfx.tap();bd=null;closeModal()};
+function openKandi(){sfx.tap();modalReturn='play';state='modal';show('kandi');renderKandi()}
+function renderKandi(){$('kandiList').innerHTML=save.kandi.length?save.kandi.map((k,i)=>`<div class="krow"><div class="row">${k.b.map(beadHTML).join('')}</div><button data-i="${i}" class="${k.w?'on':''}">${k.w?'Wearing':'Wear'}</button></div>`).join(''):'<p>No kandi yet. Visit the 🎨 design table in the shack!</p>';
+  $('kandiList').querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=save.kandi[+b.dataset.i];if(!k.w&&save.kandi.filter(x=>x.w).length>=4){toast('Only 4 fit on your wrists!');sfx.oops();return}k.w=!k.w;sfx.tap();persist();spawnAvatar();renderKandi()})}
+$('kandiBtn').onclick=openKandi;$('kandiClose').onclick=()=>{sfx.tap();closeModal()};
+
+/* ================= CROCHET ================= */
+const PROJ=[
+ {id:'scarf',em:'🧣',t:'Chain scarf',n:12,need:0,sp:.9,tip:'<b>Real crochet: chain stitch (ch).</b> Make a slip knot on your hook. Wrap the yarn over the hook and pull it through the loop. That is one chain! Long chains make a skinny scarf.'},
+ {id:'square',em:'🟨',t:'Granny square',n:16,need:1,sp:1.05,tip:'<b>Real crochet: granny square.</b> Start with a small ring of chains. Then work groups of 3 double crochets with a chain space between them, round and round.'},
+ {id:'beanie',em:'🧢',t:'Tiny beanie',n:20,need:3,sp:1.2,tip:'<b>Real crochet: working in rounds.</b> Hats grow in circles. Add stitches each round so the circle gets bigger, then stop adding and it curves down into a hat.'},
+ {id:'jelly',em:'🎐',t:'Jelly plushie',n:24,need:5,sp:1.35,tip:'<b>Real crochet: amigurumi.</b> Little plushies use single crochet (sc) in a spiral. Put the hook in, yarn over, pull up a loop, yarn over, pull through both loops. A stitch marker shows where each round starts.'}
+];
+const YARNS=['#ff4f5e','#ffd23f','#ff9ec7','#9b5cf2','#2ec4c4','#4cd964','#ffffff','#2a2433'];
+let cr=null,crYarn=0,crRaf=0;
+function openCrochet(){sfx.tap();modalReturn='play';state='modal';show('crochet');cr=null;$('crPick').style.display='';$('crPlay').style.display='none';
+  $('crList').innerHTML=PROJ.map(p=>{const open=save.crochets>=p.need;return `<div class="prow${open?'':' locked'}"><div class="em">${p.em}</div><div class="nm"><b>${p.t}</b><span>${open?p.n+' stitches':'Make '+p.need+' things first'}</span></div>${open?`<button class="go" data-id="${p.id}">Make</button>`:'<span style="font-size:24px">🔒</span>'}</div>`}).join('');
+  $('crList').querySelectorAll('.go').forEach(b=>b.onclick=()=>startCrochet(b.dataset.id));
+  $('crYarns').innerHTML=YARNS.map((c,i)=>`<button style="background:${c}" class="${i===crYarn?'on':''}" data-i="${i}" aria-label="yarn ${i+1}"></button>`).join('');
+  $('crYarns').querySelectorAll('button').forEach(b=>b.onclick=()=>{crYarn=+b.dataset.i;sfx.tap();$('crYarns').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))})}
+function startCrochet(id){const p=PROJ.find(x=>x.id===id);sfx.tap();cr={p,n:0,x:0,dir:1,zone:.5,w:.3};$('crPick').style.display='none';$('crPlay').style.display='';
+  $('crName').textContent=`${p.em} ${p.t}`;$('crTip').innerHTML=p.tip;newZone();renderWork();cancelAnimationFrame(crRaf);let last=performance.now();
+  const tick=now=>{if(!cr)return;const dt=Math.min(.05,(now-last)/1000);last=now;cr.x+=cr.dir*dt*.55*cr.p.sp;if(cr.x>1){cr.x=1;cr.dir=-1}if(cr.x<0){cr.x=0;cr.dir=1}$('crHook').style.left=(4+cr.x*92)+'%';crRaf=requestAnimationFrame(tick)};crRaf=requestAnimationFrame(tick)}
+function newZone(){cr.w=Math.max(.2,.32-cr.n*.004);cr.zone=.2+Math.random()*.6;$('crZone').style.left=((cr.zone-cr.w/2)*92+4)+'%';$('crZone').style.width=(cr.w*92)+'%'}
+function renderWork(){const c=YARNS[crYarn];$('crWork').innerHTML=Array.from({length:cr.n},()=>`<u style="border-color:${c}"></u>`).join('')+`<span class="small" style="width:100%">${cr.n} / ${cr.p.n}</span>`}
+$('crStitch').onclick=()=>{if(!cr)return;if(Math.abs(cr.x-cr.zone)<=cr.w/2+.02){cr.n++;blip(600+cr.n*25,.09,'triangle',.12);renderWork();
+    if(cr.n>=cr.p.n){const p=cr.p;cr=null;cancelAnimationFrame(crRaf);save.made.push({p:p.id,c:YARNS[crYarn]});save.crochets++;persist();closeModal();
+      sparkle(player.pos.clone().add(new THREE.Vector3(0,1.3,0)),YARNS[crYarn]);sfx.yay();toast(`You made a ${p.t.toLowerCase()}! Gift it 🎁`);addHearts(4,player.pos.clone().add(new THREE.Vector3(0,1.4,0)));goalTick('crochet')}
+    else newZone()}
+  else{wiggle($('crTrack'));blip(300,.12,'sine',.08,.8);toast('Almost! Try again')}};
+$('crClose').onclick=()=>{sfx.tap();cr=null;cancelAnimationFrame(crRaf);closeModal()};
+
+/* ================= UI ================= */
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id||(['menu','pets','naming','grown','beads','crochet','kandi'].includes(id)&&s.id==='hud'&&avatar&&modalReturn==='play')))}
+let toastT;function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),1800)}
+function updateHud(){$('hearts').textContent=save.hearts;$('stars').textContent=Object.keys(save.stars).length+'/'+STAR_SPOTS.length;$('petsDot').style.display=cust&&cust.mode==='wait'?'block':'none'}
+function setHint(t){$('hint').textContent=t||''}
+function hintLogic(){
+  if(cust&&cust.mode==='wait')return setHint(`${cust.data.name||'A visitor'} is waiting at the 📿 Kandi Stand!`);
+  if(!save.orders)return setHint('A visitor is coming to the 📿 Kandi Stand!');
+  if(save.orders>=2&&!save.crochets)return setHint('Try the 🧶 Crochet Corner in the shack!');
+  if(save.orders>=1&&!save.kandi.length)return setHint('Make your own kandi at the 🎨 design table!');
+  setHint('')}
+let actTarget=null,actKey='';
+function flat2(p){return new THREE.Vector3(p.x,0,p.z)}
+function updateActionBar(){
+  if(state!=='play'){$('act').classList.remove('on');return}
+  const pp=flat2(player.pos);let best=null,bdist=2.4;for(const v of vis){if(v.mode!=='wander')continue;const d=v.g.position.distanceTo(pp);if(d<bdist){bdist=d;best=v}}
+  let key='';
+  if(pp.distanceTo(KIOSK)<3.4&&cust&&cust.mode==='wait')key=cust.data.name?'order':'meet';
+  else if(pp.distanceTo(BEAD_SPOT)<1.9)key='design';else if(pp.distanceTo(CRO_SPOT)<1.9)key='crochet';
+  else if(best)key='f'+best.data.id+(save.made.length?'g':'');else if(pp.distanceTo(DOCK_END)<3)key='jelly';
+  if(key!==actKey){actKey=key;actTarget=best;const bar=$('act'),btns=$('actBtns');
+    if(!key){bar.classList.remove('on');return}bar.classList.add('on');
+    if(key==='order'){$('actName').textContent=cust.data.name+' '+cust.d.em;btns.innerHTML='<button class="ab wide" data-k="order">📿 Take order</button>'}
+    else if(key==='meet'){$('actName').textContent='New visitor '+cust.d.em;btns.innerHTML='<button class="ab wide" data-k="meet">👋 Say hi</button>'}
+    else if(key==='design'){$('actName').textContent='Design table';btns.innerHTML='<button class="ab wide" data-k="design">🎨 Make kandi</button>'}
+    else if(key==='crochet'){$('actName').textContent='Crochet Corner';btns.innerHTML='<button class="ab wide" data-k="crochet">🧶 Crochet</button>'}
+    else if(key==='jelly'){$('actName').textContent='Jelly friends';btns.innerHTML='<button class="ab wide" data-k="jelly">🌊 Wave hello</button>'}
+    else{$('actName').textContent=best.data.name;let h='<button class="ab" data-k="hi">👋<small>Hi</small></button>';if(save.made.length){const m=save.made[0];h+=`<button class="ab" data-k="gift">${PROJ.find(p=>p.id===m.p).em}<small>Gift</small></button>`}btns.innerHTML=h}
+    btns.querySelectorAll('button').forEach(b=>b.addEventListener('pointerdown',e=>{e.stopPropagation();audioUnlock();const k=b.dataset.k;actKey='';
+      if(k==='order')return openBeads('order');if(k==='design')return openBeads('free');if(k==='crochet')return openCrochet();if(k==='meet')return openNaming();if(k==='jelly')return waveJellies();
+      if(actTarget)friendAct(actTarget,k)}))}
+}
+function friendAct(v,k){const pos=v.g.position.clone().add(new THREE.Vector3(0,1.3,0));
+  if(k==='hi'){startAnim(v,'hop',1);voice(v.d);floatSprite(labelTex('👋',{bg:null,size:64}),pos,.5,1.2);const now=Date.now();if(now-(v.data.hiT||0)>40e3){v.data.hiT=now;addHearts(1,pos)}goalTick('hi');persist();return}
+  if(k==='gift'){const m=save.made.shift();v.data.wear=m.c;addScarf(v);startAnim(v,'spin',1.4);voice(v.d);sparkle(pos,m.c);sfx.yay();toast(`${v.data.name} loves the ${PROJ.find(p=>p.id===m.p).t.toLowerCase()}!`);addHearts(3,pos);goalTick('gift');persist()}}
+function voice(d){if(isBird(d))return sfx.chirp();if(d.type==='cat')return sfx.meow();blip(1200,.12,'sine',.1,1.3);blip(1500,.1,'sine',.08,1.2,.1)}
+function waveJellies(){sfx.tap();jellies.forEach(j=>j.userData.boost=1.5);blip(700,.4,'sine',.1,1.5);blip(1000,.4,'sine',.06,1.5,.15);sparkle(DOCK_END.clone().add(new THREE.Vector3(2,.8,0)),'#c9a8ff');
+  const now=Date.now();if(now-(save.jellyT||0)>30e3){save.jellyT=now;addHearts(1,DOCK_END.clone().add(new THREE.Vector3(1,1.2,0)))}toast('The jellies glow and wiggle!');goalTick('jelly')}
+/* naming new visitors */
+function openNaming(){if(!cust)return;sfx.tap();state='modal';modalReturn='play';show('naming');$('nameEmoji').textContent=cust.d.em;$('nameTitle').textContent=`A new visitor! (${cust.d.label})`;$('nameIn').value='';$('ideas').innerHTML='';$('ideaBtn').textContent='💡 Need ideas?';setTimeout(()=>{try{$('nameIn').focus()}catch(e){}},150)}
+const NAME_IDEAS=['Coral','Mango','Sunny','Pebble','Seaglass','Tidepool','Marigold','Papaya','Coco','Taffy','Guava','Sorbet','Driftwood','Saffron','Ripple','Nori','Kumquat','Biscuit','Cinnabun','Zuzu','Pixel','Lumi','Echo','Comet','Nova','Glimmer','Tango','Pepper','Paprika','Sriracha','Jinx','Velvet','Indigo','Luna','Cosmo','Bento','Wasabi','Miso','Tofu','Yuzu','Kiki-Boo','Rumi','Sable','Ember','Juniper','Sprocket','Gizmo','Bubbles','Starla','Opal'];
+let ideaPool=[];
+function showIdeas(){if(ideaPool.length<3)ideaPool=shuffled(NAME_IDEAS);const p=ideaPool.splice(0,3);$('ideas').innerHTML=p.map(n=>`<button>${n}</button>`).join('');$('ideas').querySelectorAll('button').forEach(b=>b.onclick=()=>{sfx.tap();$('nameIn').value=b.textContent;$('nameIn').style.borderColor=''})}
+$('ideaBtn').onclick=()=>{sfx.tap();showIdeas();$('ideaBtn').textContent='💡 More ideas'};
+function cleanName(s){return s.replace(/[<>&"'`\\]/g,'').replace(/\s+/g,' ').trim().slice(0,12)}
+$('nameOk').onclick=()=>{let n=cleanName($('nameIn').value);if(!n){$('nameIn').style.borderColor='#ff4f5e';$('nameIn').placeholder='Type a name first!';sfx.oops();return}
+  $('nameIn').blur();const v=cust;v.data.id=save.nextId++;v.data.name=n;save.friends.push(v.data);setTag(v);persist();closeModal();voice(v.d);startAnim(v,'hop',1);toast(`Welcome, ${n}! Take their order 📿`);actKey=''};
+$('nameIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('nameOk').click()});
+function closeModal(){state='play';show('hud');actKey=''}
+/* friends panel */
+function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function openPets(){sfx.tap();modalReturn='play';state='modal';show('pets');ensureGoals();const nu=nextUnlock();
+  let h=save.friends.length?'':'<p>No friends yet. Visitors come to the 📿 Kandi Stand!</p>';
+  for(const f of save.friends){const r=RBY[f.kind];h+=`<div class="prow"><div class="em">${r.em}</div><div class="nm"><b>${esc(f.name)}</b><span>${r.label}${f.wear?' · wearing your gift':''}</span></div><button class="go alt" data-id="${f.id}">Call</button></div>`}
+  if(nu)h+=`<div class="prow locked"><div class="em">❔</div><div class="nm"><b>Next visitor</b><span>at ${nu.need} 🐚</span><div class="meter"><i style="width:${Math.round(save.hearts/nu.need*100)}%"></i></div></div></div>`;
+  $('petList').innerHTML=h;
+  $('petList').querySelectorAll('.go').forEach(b=>b.onclick=()=>{const v=vis.find(x=>x.data.id===+b.dataset.id);if(v&&v.mode==='wander'){puff(v.g.position,'#ffffff',8,2);const np=player.pos.clone();np.x+=Math.sin(player.yaw)*1.6;np.z+=Math.cos(player.yaw)*1.6;np.y=0;pushOut(np,.4);v.g.position.copy(np);v.last.copy(np);v.idle=true;v.t=3;puff(np,'#ffffff',8,2);voice(v.d)}closeModal()});
+  $('goalList').innerHTML=save.goals.list.map(g=>{const def=GOAL_POOL.find(x=>x.k===g.k);return `<div class="goal${g.done?' done':''}">${def.em} ${def.t}<b>${Math.min(g.c,g.n)}/${g.n}</b></div>`}).join('')+`<div class="small">Each goal gives 5 🐚. New goals and stars every day!</div>`}
+$('petsBtn').onclick=openPets;$('petsClose').onclick=()=>{sfx.tap();closeModal()};
+/*@@CREATOR@@*/
+/*@@QUALITY AUTO-TUNE@@*/
+/*@@WALL FADE@@*/
+
+/* ================= LOOP ================= */
+const clock=new THREE.Clock();const tmp=new THREE.Vector3();
+function animateAvatar(dt,speed,air){if(!avatar)return;const P=avatar.userData.P;player.walk+=dt*speed*2.2;
+  const sw=air?0:Math.sin(player.walk)*Math.min(1,speed/3)*.8;
+  P.legL.rotation.x=sw;P.legR.rotation.x=-sw;P.armL.rotation.x=air?-2.4:-sw*.9;P.armR.rotation.x=air?-2.4:sw*.9;
+  P.head.rotation.z=Math.sin(player.walk*.5)*.04*Math.min(1,speed/3)}
+function frame(){
+  const dt=Math.min(clock.getDelta(),1/20);const t=clock.elapsedTime;
+  for(const s of stars){s.rotation.y+=dt*2;s.position.y+=Math.sin(t*2+s.position.x)*.004}
+  clouds.forEach((c,i)=>{c.position.x+=dt*(.4+i%3*.15);if(c.position.x>60)c.position.x=-60});
+  for(const j of jellies){const u=j.userData;u.boost=Math.max(0,(u.boost||0)-dt);const b=u.boost>0?1:0;j.position.y=-.15+Math.sin(t*1.4+u.ph)*.2+b*.5*Math.sin(u.boost*Math.PI/1.5);
+    const sq=1+Math.sin(t*3+u.ph)*.08;j.scale.set(sq,1/sq,sq);u.m.opacity=.6+b*.35;u.tent.forEach((tm,i)=>tm.rotation.x=Math.sin(t*3+i+u.ph)*.3)}
+  arrow.visible=!!(cust&&cust.mode==='wait');if(arrow.visible){arrow.position.set(KIOSK.x,3.9+Math.sin(t*4)*.2,KIOSK.z);arrow.rotation.y+=dt*2}
+  if(avatar&&(state==='play'||(state==='modal'&&modalReturn==='play'))){
+    if(state==='play'){step(dt);custTick(dt)}
+    for(const v of vis)updateVis(v,state==='play'?dt:0,t);
+    const sp=Math.hypot(player.vel.x,player.vel.z);
+    avatar.position.copy(player.pos);avatar.rotation.y=player.yaw;animateAvatar(dt,state==='play'?sp:0,!player.grounded);
+    tmp.set(player.pos.x,player.pos.y+1.3,player.pos.z);
+    const cx=tmp.x+Math.sin(camYaw)*Math.cos(camPitch)*camDist,cy=tmp.y+Math.sin(camPitch)*camDist,cz=tmp.z+Math.cos(camYaw)*Math.cos(camPitch)*camDist;
+    camera.position.lerp(new THREE.Vector3(cx,Math.max(cy,.4),cz),Math.min(1,8*dt));camera.lookAt(tmp);
+    fadeWalls(dt,tmp);
+    sun.position.set(player.pos.x+12,player.pos.y+20,player.pos.z+8);sun.target.position.copy(player.pos);
+    updateActionBar();autotune(dt);
+    saveT+=dt;if(saveT>5){saveT=0;persist()}
+    if((t|0)%2===0){hintLogic();updateHud()}
+  }else if(state==='creator'){
+    if(spinAuto)previewYaw+=dt*.6;
+    avatar.position.set(0,0,19);avatar.rotation.y=previewYaw;
+    const P=avatar.userData.P;const w=Math.sin(t*2)*.12;P.armL.rotation.x=w;P.armR.rotation.x=-w;P.legL.rotation.x=P.legR.rotation.x=0;P.head.rotation.z=Math.sin(t*1.3)*.06;
+    const portrait=innerHeight>innerWidth;
+    camera.position.set(0,portrait?1.3:1.6,portrait?13.6:14.6);camera.lookAt(0,portrait?.35:.55,19);
+    sun.position.set(6,20,8);sun.target.position.set(0,0,19);
+  }else{
+    camera.position.set(Math.sin(t*.1)*30,16,Math.cos(t*.1)*30);camera.lookAt(0,0,-1);
+  }
+  updFx(dt);renderer.render(scene,camera);requestAnimationFrame(frame);
+}
+addEventListener('visibilitychange',()=>{if(document.hidden)persist()});
+addEventListener('pagehide',persist);
+
+/* ================= BOOT ================= */
+buildWorld();ensureGoals();
+for(const f of save.friends)spawnVis(f);
+$('loading').remove();show('title');state='title';updateHud();
+requestAnimationFrame(frame);
+window.__dbg={player,vis,save,get state(){return state},get cust(){return cust},get bd(){return bd},get cr(){return cr},addHearts,camera,openBeads,openCrochet,makeOrder,
+  setCam(y,p,d){camYaw=y;camPitch=p;camDist=d},forceCust(){custClock=99}};
+}
+</script>
+</body>
+</html>
