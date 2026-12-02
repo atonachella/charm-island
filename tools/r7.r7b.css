@@ -1,0 +1,109 @@
+/* ===== R7: menu style pass. Each game gets its own look. Calm, handmade, no flashing. ===== */
+/* PURRCH = harbor town at lantern time: harbor blue, lantern amber, warm cream, oak frame */
+html.g-purrch{
+ --r7b1:#fdf3dc;--r7b2:#f4e2bd;--r7f1:#8a5a36;--r7f2:#d9a86a;
+ --r7h1:#2b5d7c;--r7h2:#1b3a52;--r7ht:#ffd98a;
+ --r7p:#d9663f;--r7pd:#9c4428;--r7s:#2f6f73;--r7sd:#1d4a4d;
+ --r7t1:#dcefee;--r7t2:#fde1cf;--r7t3:#e4efd4;--r7t4:#ece2f5;--r7rb:rgba(90,57,32,.18);
+ --r7d1:#22445e;--r7d2:#142a3b;--r7dr:#d9a86a;
+ --panel:rgba(22,44,62,.82);--a:#d9663f;
+ --r7sky:linear-gradient(180deg,#14263a 0%,#2b5d7c 48%,#e7a46a 86%,#f3c98a 100%)}
+/* CAY = island lagoon at sunset: lagoon teal, coral, sea glass, sand + rope frame */
+html.g-cay{
+ --r7b1:#eefaf5;--r7b2:#d3efe6;--r7f1:#b8925a;--r7f2:#f0d9a8;
+ --r7h1:#14808a;--r7h2:#0b4f5a;--r7ht:#ffd3a3;
+ --r7p:#e8664f;--r7pd:#a8402f;--r7s:#12707a;--r7sd:#0a474f;
+ --r7t1:#ffe3d8;--r7t2:#fbeccb;--r7t3:#d4f1e5;--r7t4:#d9ecf8;--r7rb:rgba(11,79,90,.16);
+ --r7d1:#0f5866;--r7d2:#0a3540;--r7dr:#f08a6a;
+ --panel:rgba(9,62,72,.82);--a:#e8664f;
+ --r7sky:linear-gradient(180deg,#082c36 0%,#14808a 50%,#f3a07a 85%,#f8cf96 100%)}
+
+/* --- title --- */
+html.g-purrch #title,html.g-cay #title{background:var(--r7sky)}
+html.g-purrch #title h1 span{color:#ffc27a}html.g-cay #title h1 span{color:#ffb08f}
+
+/* --- cards: colored paper body, framed edge, painted header band --- */
+html[class*="g-"] .card{
+ background:radial-gradient(ellipse at 20% 0%,rgba(255,255,255,.55),transparent 55%),
+  repeating-linear-gradient(0deg,rgba(0,0,0,.012) 0 2px,transparent 2px 5px),
+  linear-gradient(170deg,var(--r7b1),var(--r7b2));
+ border-radius:22px;
+ box-shadow:inset 0 0 0 2px rgba(255,255,255,.6),0 0 0 4px var(--r7f2),0 0 0 8px var(--r7f1),0 0 0 9px rgba(0,0,0,.22),0 26px 60px rgba(0,0,0,.38)}
+html[class*="g-"] .card > h2:first-child,
+html[class*="g-"] .card > .whead:first-child,
+html[class*="g-"] .card > .s7head:first-child,
+html[class*="g-"] .card > .mcHead:first-child{
+ margin:-20px -20px 4px;padding:16px 22px 14px;border-radius:20px 20px 0 0;
+ background:radial-gradient(ellipse at 15% 0%,rgba(255,255,255,.2),transparent 60%),linear-gradient(180deg,var(--r7h1),var(--r7h2));
+ color:var(--r7ht);box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),0 3px 0 var(--r7f2);text-shadow:0 2px 0 rgba(0,0,0,.25)}
+html[class*="g-"] .card > .whead:first-child h2,html[class*="g-"] .card > .s7head:first-child h2,html[class*="g-"] .card > .mcHead:first-child h2{color:var(--r7ht)}
+html[class*="g-"] .card > .whead:first-child span,html[class*="g-"] .card > .s7head:first-child *,html[class*="g-"] .card > .mcHead:first-child *{color:#fff}
+html[class*="g-"] .card > .whead:first-child span{opacity:.8}
+html[class*="g-"] .card h2{letter-spacing:.02em}
+html[class*="g-"] .modal,html[class*="g-"] .s6ov{background:rgba(10,18,24,.5)}
+
+/* --- buttons: chunky painted tiles, soft press --- */
+html[class*="g-"] .big{background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,0) 60%),var(--r7p);color:#fff;
+ box-shadow:0 4px 0 var(--r7pd),0 6px 12px rgba(0,0,0,.18);border-radius:14px;text-shadow:0 1px 0 rgba(0,0,0,.2);transition:transform .08s,box-shadow .08s}
+html[class*="g-"] .big:active{transform:translateY(3px);box-shadow:0 1px 0 var(--r7pd),0 2px 6px rgba(0,0,0,.18)}
+html[class*="g-"] .big.alt{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0) 60%),var(--r7s);box-shadow:0 4px 0 var(--r7sd),0 6px 12px rgba(0,0,0,.18)}
+html[class*="g-"] .big.alt:active{box-shadow:0 1px 0 var(--r7sd)}
+html[class*="g-"] .big.ghost,html[class*="g-"] .s6x,html[class*="g-"] .wbtn{background:rgba(255,255,255,.7);color:var(--ink);box-shadow:0 3px 0 var(--r7rb),inset 0 0 0 2px var(--r7rb);text-shadow:none}
+html[class*="g-"] #title .big.ghost{background:rgba(255,255,255,.16);color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.25),inset 0 0 0 2px rgba(255,255,255,.3)}
+html[class*="g-"] .wbtn:active,html[class*="g-"] .s6x:active{transform:translateY(2px);box-shadow:0 1px 0 var(--r7rb),inset 0 0 0 2px var(--r7rb)}
+
+/* --- rows + cells: tinted paper tiles in a gentle color rotation --- */
+html[class*="g-"] :is(.prow,.goal,.wq,.s6row,.r5row,.order,.ocard,.drow){
+ background:var(--r7t1);border:0;box-shadow:inset 0 0 0 2px var(--r7rb),0 3px 0 var(--r7rb);border-radius:16px;color:var(--ink)}
+html[class*="g-"] :is(.prow,.goal,.wq,.s6row,.r5row,.ocard):nth-child(4n+2){background:var(--r7t2)}
+html[class*="g-"] :is(.prow,.goal,.wq,.s6row,.r5row,.ocard):nth-child(4n+3){background:var(--r7t3)}
+html[class*="g-"] :is(.prow,.goal,.wq,.s6row,.r5row,.ocard):nth-child(4n+4){background:var(--r7t4)}
+html[class*="g-"] button:is(.s6row,.wq){transition:transform .08s,box-shadow .08s}
+html[class*="g-"] button:is(.s6row,.wq):active{transform:translateY(2px);box-shadow:inset 0 0 0 2px var(--r7rb),0 1px 0 var(--r7rb)}
+html[class*="g-"] .wq.on{box-shadow:inset 0 0 0 3px var(--r7p),0 3px 0 var(--r7pd)}
+html[class*="g-"] .wq i{color:var(--r7pd)}
+html[class*="g-"] .s6i,html[class*="g-"] .goal .ic{color:var(--r7s)}
+html[class*="g-"] .prow .go{background:var(--r7p);box-shadow:0 3px 0 var(--r7pd);border-radius:12px}
+html[class*="g-"] .prow .go.alt{background:var(--r7s);color:#fff;box-shadow:0 3px 0 var(--r7sd)}
+html[class*="g-"] .r5row.next{box-shadow:inset 0 0 0 3px var(--r7p),0 3px 0 var(--r7pd)}
+html[class*="g-"] .r5row li.ok{color:#2f7a3a;font-weight:600}
+html[class*="g-"] .wcell{background:rgba(255,255,255,.66);border:0;box-shadow:inset 0 0 0 2px var(--r7rb),0 3px 0 var(--r7rb);border-radius:16px}
+html[class*="g-"] .wcell.got{background:var(--r7t1)}
+html[class*="g-"] .wcell.got:nth-child(4n+2){background:var(--r7t2)}
+html[class*="g-"] .wcell.got:nth-child(4n+3){background:var(--r7t3)}
+html[class*="g-"] .wcell.got:nth-child(4n+4){background:var(--r7t4)}
+html[class*="g-"] .wcell.got .wsec{background:var(--r7s)}
+html[class*="g-"] .meter{background:rgba(0,0,0,.1)}html[class*="g-"] .meter i{background:linear-gradient(90deg,var(--r7s),var(--r7p))}
+
+/* --- tabs + toggles --- */
+html[class*="g-"] :is(.wtabs button,.tab,.seg button,.whoRow button){background:rgba(255,255,255,.65);color:var(--ink);box-shadow:inset 0 0 0 2px var(--r7rb);border:0}
+html[class*="g-"] :is(.wtabs button,.tab,.seg button,.whoRow button).on{background:var(--r7s);color:#fff;box-shadow:0 3px 0 var(--r7sd)}
+html[class*="g-"] #creator .panel{background:linear-gradient(170deg,var(--r7b1),var(--r7b2));box-shadow:0 -4px 0 var(--r7f2),0 -8px 0 var(--r7f1),0 -12px 30px rgba(0,0,0,.25)}
+html[class*="g-"] .chip{box-shadow:0 3px 0 var(--r7rb)}
+html[class*="g-"] .chip.on{border-color:var(--r7p)}
+html[class*="g-"] :is(.tops button,.molds button){background:rgba(255,255,255,.75);box-shadow:inset 0 0 0 2px var(--r7rb),0 3px 0 var(--r7rb);border:0}
+html[class*="g-"] #nameIn{border-color:var(--r7s);background:#fff}
+
+/* --- talk box: deep painted panel, framed portrait, colored nameplate per character --- */
+html[class*="g-"] #wDlg .wdin{position:relative;margin-top:18px;
+ background:radial-gradient(ellipse at 10% 0%,rgba(255,255,255,.12),transparent 55%),linear-gradient(180deg,var(--r7d1),var(--r7d2));
+ border-radius:20px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.12),0 0 0 3px var(--r7dr),0 0 0 4px rgba(0,0,0,.3),0 16px 40px rgba(0,0,0,.4)}
+html[class*="g-"] #wDlgFace{background:radial-gradient(circle at 50% 35%,rgba(255,255,255,.35),rgba(255,255,255,.06) 70%),var(--np,var(--r7p));
+ border-radius:16px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.35),0 3px 0 rgba(0,0,0,.3)}
+html[class*="g-"] #wDlgName{display:inline-block;font-size:21px;background:var(--np,var(--r7p));color:#fff;border-radius:10px;padding:4px 12px;margin:-2px 0 8px;
+ box-shadow:0 3px 0 rgba(0,0,0,.28);text-shadow:0 1px 0 rgba(0,0,0,.25)}
+html[class*="g-"] #wDlgName small{color:#fff;opacity:.8}
+html[class*="g-"] #wDlgNext{background:rgba(255,255,255,.14);box-shadow:0 3px 0 rgba(0,0,0,.3);transition:transform .08s}
+html[class*="g-"] #wDlgNext.accept{background:var(--r7p);box-shadow:0 3px 0 var(--r7pd)}
+html[class*="g-"] #wDlgNext:active{transform:translateY(2px)}
+
+/* --- HUD + prompts pick up the theme --- */
+html[class*="g-"] #wAct{background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,0) 60%),var(--r7p);box-shadow:0 4px 0 var(--r7pd),0 8px 18px rgba(0,0,0,.25)}
+html[class*="g-"] #jump{box-shadow:0 5px 0 var(--r7pd),0 8px 18px rgba(0,0,0,.25)}
+html[class*="g-"] #wTrack{box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 4px 14px rgba(0,0,0,.2)}
+html[class*="g-"] #wBan b{color:var(--r7ht)}
+html[class*="g-"] .r6fin h2{color:var(--r7h2)}
+html[class*="g-"] .r6st div{background:var(--r7t1);box-shadow:inset 0 0 0 2px var(--r7rb);border:0}
+html[class*="g-"] .r6st div:nth-child(2){background:var(--r7t2)}html[class*="g-"] .r6st div:nth-child(3){background:var(--r7t3)}
+html[class*="g-"] .r5send button{background:rgba(255,255,255,.7);border:0;box-shadow:inset 0 0 0 2px var(--r7rb)}
+html[class*="g-"] .wmap{background:linear-gradient(180deg,var(--r7h1),var(--r7h2));border-radius:14px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.15)}

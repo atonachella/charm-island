@@ -1,0 +1,21 @@
+/* R8c toy shelf */
+#r8Box .wcard{max-width:860px}
+.r8main{display:grid;grid-template-columns:minmax(240px,1.15fr) 1fr;gap:12px;align-items:start}
+.r8stage{display:flex;flex-direction:column;gap:8px}
+.r8cv{aspect-ratio:1/1;width:100%;max-height:46dvh;border-radius:16px;background:radial-gradient(circle at 50% 40%,rgba(255,255,255,.75),rgba(0,0,0,.12));box-shadow:inset 0 0 0 2px var(--r7rb,rgba(0,0,0,.15));overflow:hidden;margin:0 auto}
+.r8cv canvas{width:100%!important;height:100%!important;display:block;touch-action:none}
+.r8ctl{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.r8ctl:empty{display:none}
+.r8ctl .wbtn.on{outline:3px solid var(--r7acc,#e0a040)}
+.r8l{display:grid;gap:2px;padding:6px 10px;border-radius:12px;background:rgba(255,255,255,.55);margin-bottom:4px}
+.r8l b{font-size:1.05em}.r8l small{opacity:.75}.r8l span{font-weight:700}.r8l em{font-style:normal;opacity:.8}
+.r8win{font-weight:800;text-align:center;margin:4px 0}.r8t{text-align:center;font-variant-numeric:tabular-nums;font-weight:700;min-height:1.2em;margin:2px 0}
+.r8list{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px;max-height:52dvh;overflow:auto;align-content:start}
+.r8cell{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;border-radius:12px;padding:4px;background:rgba(255,255,255,.6);box-shadow:inset 0 0 0 2px var(--r7rb,rgba(0,0,0,.15));font:inherit;color:inherit;cursor:pointer}
+.r8cell img{width:56px;height:56px}.r8cell small{font-size:.72em;line-height:1.1;text-align:center}
+.r8cell.on{box-shadow:inset 0 0 0 3px var(--r7acc,#e0a040);background:#fff}.r8cell.shiny img{filter:drop-shadow(0 0 4px #ffd75a)}
+.r8sets{display:none;gap:8px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+#r8Box.r8s .r8sets{display:grid}#r8Box.r8s .r8main{display:none}
+.r8set{display:grid;gap:2px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 2px var(--r7rb,rgba(0,0,0,.15))}
+.r8set span{font-weight:800}.r8set small{opacity:.8}.r8set.ok{box-shadow:inset 0 0 0 3px #d9b24a;background:rgba(255,236,170,.55)}
+@media (max-width:620px){.r8main{grid-template-columns:1fr}.r8cv{max-height:38dvh;max-width:38dvh}.r8list{max-height:none;grid-template-columns:repeat(auto-fill,minmax(70px,1fr))}}
+@media (max-height:460px) and (orientation:landscape){.r8cv{max-height:62dvh;max-width:62dvh}.r8list{max-height:62dvh}}

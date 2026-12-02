@@ -1,0 +1,81 @@
+import asyncio,sys,json
+from playwright.async_api import async_playwright
+async def run(game,w,h,tag):
+  async with async_playwright() as p:
+    b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--use-gl=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
+    pg=await b.new_page(viewport={'width':w,'height':h},has_touch=True)
+    errs=[];reqs=[]
+    pg.on('console',lambda m: errs.append(m.text) if m.type=='error' else None)
+    pg.on('pageerror',lambda e: errs.append('PAGEERR '+str(e)))
+    pg.on('request',lambda r: reqs.append(r.url) if not r.url.startswith(('file:','data:','blob:')) else None)
+    await pg.add_init_script('window.__s6fast=true');await pg.goto(f'file:///home/claude/build/{game}.html');await pg.wait_for_timeout(1500)
+    await pg.click('#playBtn');await pg.wait_for_timeout(400);await pg.click('#doneBtn');await pg.wait_for_timeout(1200)
+    sh=lambda n: pg.screenshot(path=f'shots/{tag}-{n}.png')
+    await sh('0hud')
+    await pg.click('#s6Btn');await pg.wait_for_timeout(300);await sh('1hub')
+    await pg.click('#s6hub [data-go="mc"]');await pg.wait_for_timeout(300);await sh('2mcmenu')
+    for lvl in [1]:
+      await pg.click(f'#s6mc .mcLv button[data-l="{lvl}"]');await pg.wait_for_timeout(300)
+      await sh('3board')
+      for i in range(400):
+        st=await pg.evaluate("(()=>{const g=__s6.Mc.g;return g?{over:g.over,turn:g.turn}:null})()")
+        if not st or st['over']:break
+        btn=await pg.query_selector('#s6mc .pit.can')
+        if btn and st['turn']==0: await btn.click()
+        await pg.wait_for_timeout(120)
+        if i==6: await sh('4mid')
+      await pg.wait_for_timeout(500)
+      print(tag,'lvl',lvl,'result',await pg.inner_text('#s6mc .mcEnd h2'))
+      await sh('5end')
+      await pg.click('#s6mc .mcEnd [data-k="menu"]');await pg.wait_for_timeout(200)
+    await pg.click('#s6mc [data-k="two"]');await pg.wait_for_timeout(300)
+    await (await pg.query_selector('#s6mc .pit.can')).click();await pg.wait_for_timeout(1400);await sh('6two')
+    await pg.click('#s6mc [data-k="menu"]');await pg.click('#s6mc [data-k="back"]');await pg.click('#s6hub [data-go="link"]');await pg.wait_for_timeout(300);await sh('7link')
+    other=1 if game=='purrch' else 0
+    # finish my half of the board
+    task=await pg.evaluate("__s6.board()")
+    for i in range(task['n']): await pg.evaluate(f"__s6.onEvent('{task['k']}')")
+    await pg.click('#s6link [data-k="send"]');await pg.wait_for_timeout(200)
+    await pg.click('#s6link [data-a="2"]');await pg.click('#s6link [data-b="4"]');await sh('8maker')
+    await pg.click('#s6link [data-k="make"]');await pg.wait_for_timeout(200);await sh('9code')
+    mine=await pg.evaluate("[...document.querySelectorAll('#s6link .cdShow b')].map(b=>b.textContent)")
+    await pg.click('#s6link [data-k="ok"]')
+    # enter a gift code from the sister's game by tapping
+    code=await pg.evaluate(f"__s6.encode({other},0,{3*8+5})")
+    await pg.click('#s6link [data-k="enter"]')
+    for s in code[:3]: await pg.click(f'#s6link [data-s="{s}"]')
+    await sh('10enter')
+    for s in code[3:]: await pg.click(f'#s6link [data-s="{s}"]')
+    await pg.click('#s6link [data-k="open"]');await pg.wait_for_timeout(300);await sh('11gift')
+    await pg.click('#s6link [data-k="ok"]')
+    # reuse -> rejected, own code -> rejected
+    r1=await pg.evaluate(f"(__s6.Link.redeem({json.dumps(code)}),document.querySelector('#s6link h2').textContent)")
+    own=await pg.evaluate(f"__s6.encode({0 if other else 1},0,1)")
+    r2=await pg.evaluate(f"(__s6.Link.redeem({json.dumps(own)}),document.querySelector('#s6link h2').textContent)")
+    bc=await pg.evaluate(f"__s6.encode({other},1,__s6.board().w&63)")
+    r3=await pg.evaluate(f"(__s6.Link.redeem({json.dumps(bc)}),document.querySelector('#s6link h2').textContent)")
+    await pg.wait_for_timeout(600);await sh('12board')
+    print(tag,'my code',mine,'| reuse:',r1,'| own:',r2,'| board:',r3,'| done',await pg.evaluate("__s6.board().done"))
+    await pg.click('#s6link [data-k="ok"]');await pg.click('#s6link [data-k="back"]');await pg.click('#s6hub [data-go="box"]');await pg.wait_for_timeout(200);await sh('13box')
+    await pg.click('#s6link [data-k="back"]');await pg.click('#s6hub [data-go="x"]');await pg.wait_for_timeout(300)
+    print(tag,'state after close',await pg.evaluate("__dbg.state"),'currency',await pg.evaluate("__dbg.save.hearts"))
+    # timer
+    await pg.evaluate("__s6.Timer.reset();__s6.Timer.addPlay(45*60000+1000)");await pg.wait_for_timeout(300);await sh('14warn')
+    await pg.click('#s6warn [data-k="ok"]')
+    await pg.evaluate("__s6.Timer.addPlay(15*60000)");await pg.wait_for_timeout(400);await sh('15sleep')
+    print(tag,'locked',await pg.evaluate("__s6.Timer.locked"),await pg.evaluate("__dbg.state"))
+    await pg.click('#s6lock [data-k="gu"]');await pg.wait_for_timeout(200)
+    q=await pg.inner_text('#s6gate p');a,bb=[int(x) for x in q.replace('What is ','').replace('?','').split(' × ')]
+    await pg.fill('#s6gIn',str(a*bb));await sh('16gate')
+    bt=await pg.query_selector('#s6gate [data-k="ok"]');bx=await bt.bounding_box()
+    await pg.mouse.move(bx['x']+20,bx['y']+20);await pg.mouse.down();await pg.wait_for_timeout(2200);await pg.mouse.up();await pg.wait_for_timeout(200);await sh('17settings')
+    await pg.click('#s6set [data-x="15"]');await pg.click('#s6set [data-k="done"]');await pg.wait_for_timeout(300)
+    print(tag,'after +15 locked',await pg.evaluate("__s6.Timer.locked"),await pg.evaluate("__dbg.state"),'left',await pg.evaluate("__s6.Timer.left()"))
+    await pg.reload();await pg.wait_for_timeout(1200);print(tag,'reload locked',await pg.evaluate("__s6.Timer.locked"))
+    await pg.evaluate("__s6.Timer.reset()")
+    await pg.click('#guBtn1');await pg.wait_for_timeout(200);await sh('18grown')
+    print(tag,'ERRORS',errs[:5],'NET',reqs[:3])
+    await b.close()
+game=sys.argv[1]
+asyncio.run(run(game,1280,800,game+'L'))
+if len(sys.argv)>2: asyncio.run(run(game,800,1280,game+'P'))
